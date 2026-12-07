@@ -10,10 +10,18 @@ async function bootstrap() {
   });
 
   app.enableCors({
-  origin: [
-    'http://localhost:3001',
-    'https://api-web-ufci-rj-front-end-mu.vercel.app',
-  ],
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+
+    const isLocalhost = /^https?:\/\/localhost(:\d+)?$/.test(origin);
+    const isVercel = /^https:\/\/[a-zA-Z0-9-]+\.vercel\.app$/.test(origin);
+
+    if (isLocalhost || isVercel) {
+      return callback(null, true);
+    }
+
+    return callback(new Error(`Origem não permitida pelo CORS: ${origin}`), false);
+  },
   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
   credentials: true,
 });
